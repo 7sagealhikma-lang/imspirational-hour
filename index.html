@@ -62,11 +62,15 @@
       background: rgba(255, 255, 255, 0.08);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(91, 157, 255, 0.45);
       box-shadow:
         0 4px 16px rgba(0, 0, 0, 0.35),
         inset 0 1px 0 rgba(255, 255, 255, 0.15);
-      color: #f8a0c8;
+      color: #5b9dff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
       text-decoration: none;
       z-index: 1000;
       transition: transform 0.25s ease, background 0.25s ease,
@@ -75,30 +79,21 @@
       animation: logoGlow 3s ease-in-out infinite;
     }
 
-    .logo-btn svg {
-      width: 22px;
-      height: 22px;
-      display: block;
-      transition: transform 0.35s ease;
-    }
-
     .logo-btn:hover,
     .logo-btn:active {
       transform: scale(1.12) rotate(-6deg);
-      background: rgba(255, 182, 220, 0.22);
-      border-color: rgba(255, 182, 220, 0.55);
+      background: rgba(91, 157, 255, 0.22);
+      border-color: rgba(91, 157, 255, 0.75);
+      color: #7fb6ff;
       box-shadow:
-        0 0 24px rgba(240, 130, 200, 0.55),
+        0 0 24px rgba(91, 157, 255, 0.6),
         inset 0 1px 0 rgba(255, 255, 255, 0.25);
       animation: none;
     }
 
-    .logo-btn:hover svg,
-    .logo-btn:active svg { transform: rotate(12deg); }
-
     @keyframes logoGlow {
       0%, 100% { box-shadow: 0 4px 16px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.15); }
-      50%      { box-shadow: 0 4px 20px rgba(240,130,200,0.35), inset 0 1px 0 rgba(255,255,255,0.15); }
+      50%      { box-shadow: 0 4px 20px rgba(91,157,255,0.45), inset 0 1px 0 rgba(255,255,255,0.15); }
     }
 
     /* ========== SCREEN CONTAINER ========== */
@@ -451,8 +446,7 @@
       .keypad { max-width: 220px; gap: 8px; }
       .key { font-size: 1.2rem; }
       .live-clock .time { font-size: 2.2rem; }
-      .logo-btn { width: 40px; height: 40px; top: 10px; right: 10px; }
-      .logo-btn svg { width: 20px; height: 20px; }
+      .logo-btn { width: 40px; height: 40px; top: 10px; right: 10px; font-size: 0.78rem; }
     }
   </style>
 </head>
@@ -465,13 +459,7 @@
      class="logo-btn"
      aria-label="ታይምኪ — የፕሮጀክት ገጽ ክፈት"
      title="ታይምኪ">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"
-         aria-hidden="true">
-      <circle cx="7.8" cy="7.8" r="4.2"/>
-      <path d="M10.8 10.8 L20 20"/>
-      <path d="M16.2 16.2 l2.4 -2.4"/>
-    </svg>
+    T19
   </a>
 
   <!-- ==================== SCREEN 1: UNLOCK ==================== -->
@@ -635,7 +623,7 @@
 
     // ==================== ሁኔታ ====================
     let enteredCode = '';
-let threeDigitTimer = null;
+    let threeDigitTimer = null;
     const MAX_LENGTH = 4;
 
     const indicators = document.querySelectorAll('.indicator');
@@ -661,84 +649,85 @@ let threeDigitTimer = null;
     }
 
     function resetCode() {
-  clearTimeout(threeDigitTimer);
-  enteredCode = '';
-  updateIndicators();
+      clearTimeout(threeDigitTimer);
+      enteredCode = '';
+      updateIndicators();
     }
 
-    function handleKey(key) {
+    // ==================== የሚፈቀዱ ኮዶች ====================
     function getCandidates() {
-  const now = new Date();
-  const h = now.getHours();
-  const m = String(now.getMinutes()).padStart(2, '0');
-  const h12 = h % 12 || 12;
+      const now = new Date();
+      const h = now.getHours();
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const h12 = h % 12 || 12;
 
-  return [...new Set([
-    `${h12}${m}`,
-    `${String(h12).padStart(2, '0')}${m}`,
-    `${String(h).padStart(2, '0')}${m}`
-  ])];
-}
-
-function isValidCode(code) {
-  return getCandidates().includes(code);
-}
-
-function handleKey(key) {
-  const btn = keypad.querySelector(`[data-key="${key}"]`);
-  if (btn) {
-    btn.classList.add('pressed');
-    setTimeout(() => btn.classList.remove('pressed'), 150);
-  }
-
-  if (key === 'del') {
-    clearTimeout(threeDigitTimer);
-    enteredCode = enteredCode.slice(0, -1);
-    updateIndicators();
-    return;
-  }
-
-  if (key === 'heart') {
-    attemptUnlock();
-    return;
-  }
-
-  if (enteredCode.length >= MAX_LENGTH) return;
-
-  enteredCode += key;
-  updateIndicators();
-
-  if (enteredCode.length === 3) {
-    clearTimeout(threeDigitTimer);
-    if (isValidCode(enteredCode)) {
-      // 3-digit code already matches the current time → unlock now
-      attemptUnlock();
-    } else {
-      // Give plenty of time to tap the 4th digit
-      threeDigitTimer = setTimeout(() => {
-        if (enteredCode.length === 3) {
-          attemptUnlock();
-        }
-      }, 1500);
+      return [...new Set([
+        `${h12}${m}`,
+        `${String(h12).padStart(2, '0')}${m}`,
+        `${String(h).padStart(2, '0')}${m}`
+      ])];
     }
-  } else if (enteredCode.length === 4) {
-    clearTimeout(threeDigitTimer);
-    attemptUnlock();
-  }
-}
 
-// ==================== UNLOCK ATTEMPT ====================
-function attemptUnlock() {
-  clearTimeout(threeDigitTimer);
+    function isValidCode(code) {
+      return getCandidates().includes(code);
+    }
 
-  if (getCandidates().includes(enteredCode)) {
-    errorMsg.classList.remove('show');
-    goToEnvelope();
-  } else {
-    showError('ይህ በስልክዎ ላይ ካለው ሰዓት ጋር አይመሳሰልም። እንደገና ይሞክሩ።');
-    resetCode();
-  }
-}
+    // ==================== የቁልፍ ማያ ====================
+    function handleKey(key) {
+      const btn = keypad.querySelector(`[data-key="${key}"]`);
+      if (btn) {
+        btn.classList.add('pressed');
+        setTimeout(() => btn.classList.remove('pressed'), 150);
+      }
+
+      if (key === 'del') {
+        clearTimeout(threeDigitTimer);
+        enteredCode = enteredCode.slice(0, -1);
+        updateIndicators();
+        return;
+      }
+
+      if (key === 'heart') {
+        attemptUnlock();
+        return;
+      }
+
+      if (enteredCode.length >= MAX_LENGTH) return;
+
+      enteredCode += key;
+      updateIndicators();
+
+      if (enteredCode.length === 3) {
+        clearTimeout(threeDigitTimer);
+        if (isValidCode(enteredCode)) {
+          // 3-አሃዝ ኮድ አሁን ካለው ሰዓት ጋር ይስማማል → ወዲያውኑ ይክፈቱ
+          attemptUnlock();
+        } else {
+          // 4ኛውን አሃዝ ለመጫን በቂ ጊዜ ይስጥ
+          threeDigitTimer = setTimeout(() => {
+            if (enteredCode.length === 3) {
+              attemptUnlock();
+            }
+          }, 1500);
+        }
+      } else if (enteredCode.length === 4) {
+        clearTimeout(threeDigitTimer);
+        attemptUnlock();
+      }
+    }
+
+    // ==================== የመክፈት ሙከራ ====================
+    function attemptUnlock() {
+      clearTimeout(threeDigitTimer);
+
+      if (getCandidates().includes(enteredCode)) {
+        errorMsg.classList.remove('show');
+        goToEnvelope();
+      } else {
+        showError('ይህ በስልክዎ ላይ ካለው ሰዓት ጋር አይመሳሰልም። እንደገና ይሞክሩ።');
+        resetCode();
+      }
+    }
 
     // ==================== የስክሪን ሽግግር ====================
     const screenUnlock = document.getElementById('screenUnlock');
