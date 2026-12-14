@@ -47,53 +47,59 @@
       from { transform: translate(0, 0); }
       to { transform: translate(60px, 60px); }
     }
-/* ========== MINI LOGO BUTTON ========== */
-.logo-btn {
-  position: fixed;
-  top: 14px;
-  right: 14px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(91, 157, 255, 0.45);
-  box-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.15);
-  color: #5b9dff;
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-decoration: none;
-  z-index: 1000;
-  transition: transform 0.25s ease, background 0.25s ease,
-              border-color 0.25s ease, box-shadow 0.25s ease;
-  -webkit-tap-highlight-color: transparent;
-  animation: logoGlow 3s ease-in-out infinite;
-}
 
-.logo-btn:hover,
-.logo-btn:active {
-  transform: scale(1.12) rotate(-6deg);
-  background: rgba(91, 157, 255, 0.22);
-  border-color: rgba(91, 157, 255, 0.75);
-  color: #7fb6ff;
-  box-shadow:
-    0 0 24px rgba(91, 157, 255, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  animation: none;
-}
+    /* ========== MINI LOGO BUTTON ========== */
+    .logo-btn {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow:
+        0 4px 16px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      color: #f8a0c8;
+      text-decoration: none;
+      z-index: 1000;
+      transition: transform 0.25s ease, background 0.25s ease,
+                  border-color 0.25s ease, box-shadow 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
+      animation: logoGlow 3s ease-in-out infinite;
+    }
 
-@keyframes logoGlow {
-  0%, 100% { box-shadow: 0 4px 16px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.15); }
-  50%      { box-shadow: 0 4px 20px rgba(91,157,255,0.45), inset 0 1px 0 rgba(255,255,255,0.15); }
-}
+    .logo-btn svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .logo-btn:hover,
+    .logo-btn:active {
+      transform: scale(1.12) rotate(-6deg);
+      background: rgba(255, 182, 220, 0.22);
+      border-color: rgba(255, 182, 220, 0.55);
+      box-shadow:
+        0 0 24px rgba(240, 130, 200, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      animation: none;
+    }
+
+    .logo-btn:hover svg,
+    .logo-btn:active svg { transform: rotate(12deg); }
+
+    @keyframes logoGlow {
+      0%, 100% { box-shadow: 0 4px 16px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.15); }
+      50%      { box-shadow: 0 4px 20px rgba(240,130,200,0.35), inset 0 1px 0 rgba(255,255,255,0.15); }
+    }
 
     /* ========== SCREEN CONTAINER ========== */
     .screen {
@@ -452,14 +458,21 @@
 </head>
 <body>
 
+  <!-- Mini logo link button -->
   <a href="https://7sagealhikma-lang.github.io/t19/"
-   target="_blank"
-   rel="noopener noreferrer"
-   class="logo-btn"
-   aria-label="ታይምኪ — የፕሮጀክት ገጽ ክፈት"
-   title="ታይምኪ">
-  T19
-</a>
+     target="_blank"
+     rel="noopener noreferrer"
+     class="logo-btn"
+     aria-label="ታይምኪ — የፕሮጀክት ገጽ ክፈት"
+     title="ታይምኪ">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"
+         aria-hidden="true">
+      <circle cx="7.8" cy="7.8" r="4.2"/>
+      <path d="M10.8 10.8 L20 20"/>
+      <path d="M16.2 16.2 l2.4 -2.4"/>
+    </svg>
+  </a>
 
   <!-- ==================== SCREEN 1: UNLOCK ==================== -->
   <div class="screen active" id="screenUnlock">
@@ -651,8 +664,9 @@ let threeDigitTimer = null;
   clearTimeout(threeDigitTimer);
   enteredCode = '';
   updateIndicators();
-}
+    }
 
+    function handleKey(key) {
     function getCandidates() {
   const now = new Date();
   const h = now.getHours();
@@ -721,33 +735,10 @@ function attemptUnlock() {
     errorMsg.classList.remove('show');
     goToEnvelope();
   } else {
-    showError('showError('ይህ በስልክዎ ላይ ካለው ሰዓት ጋር አይመሳሰልም። እንደገና ይሞክሩ።');');
+    showError('ይህ በስልክዎ ላይ ካለው ሰዓት ጋር አይመሳሰልም። እንደገና ይሞክሩ።');
     resetCode();
   }
 }
-    // ==================== የመክፈት ሙከራ ====================
-    function attemptUnlock() {
-      const now = new Date();
-      const h = now.getHours();
-      const m = String(now.getMinutes()).padStart(2, '0');
-      const h12 = h % 12 || 12;
-
-      const candidates = [
-        `${h12}${m}`,
-        `${String(h12).padStart(2, '0')}${m}`,
-        `${String(h).padStart(2, '0')}${m}`
-      ];
-
-      const uniqueCandidates = [...new Set(candidates)];
-
-      if (uniqueCandidates.includes(enteredCode)) {
-        errorMsg.classList.remove('show');
-        goToEnvelope();
-      } else {
-        showError('ይህ በስልክዎ ላይ ካለው ሰዓት ጋር አይመሳሰልም። እንደገና ይሞክሩ።');
-        resetCode();
-      }
-    }
 
     // ==================== የስክሪን ሽግግር ====================
     const screenUnlock = document.getElementById('screenUnlock');
